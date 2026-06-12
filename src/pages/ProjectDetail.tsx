@@ -3,7 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Plus, Trash2, Play, RefreshCw, BarChart3, AlertTriangle,
   TrendingUp, Target, Layers, History, GitCompare, Pencil, X, Save,
-  Clock, DollarSign, Calendar, Settings, Info, Sparkles,
+  Clock, DollarSign, Calendar, Settings, Info, Sparkles, ChevronDown, ChevronUp,
+  FileText, Briefcase, Crosshair,
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAppStore } from '@/store/useAppStore';
@@ -34,6 +35,12 @@ export default function ProjectDetail() {
   const [iterations, setIterations] = useState(10000);
   const [threshold, setThreshold] = useState(0);
   const [runProgress, setRunProgress] = useState(0);
+  const [showAssumptions, setShowAssumptions] = useState(false);
+  const [assumptions, setAssumptions] = useState({
+    businessBackground: '',
+    scope: '',
+    decisionPurpose: '',
+  });
 
   const [varForm, setVarForm] = useState<Partial<any>>({
     name: '', type: 'custom' as VariableType, min: '', max: '', mostLikely: '', weight: '', unit: '',
@@ -137,7 +144,12 @@ export default function ProjectDetail() {
       const interval = setInterval(() => {
         setRunProgress(p => Math.min(p + Math.random() * 15, 85));
       }, 150);
-      const result = await api.simulations.run(id, { iterations, threshold });
+      const hasAssumptions = assumptions.businessBackground || assumptions.scope || assumptions.decisionPurpose;
+      const result = await api.simulations.run(id, {
+        iterations,
+        threshold,
+        assumptions: hasAssumptions ? assumptions : undefined,
+      });
       clearInterval(interval);
       setRunProgress(100);
       addSimulation(result);
@@ -367,6 +379,75 @@ export default function ProjectDetail() {
                   </div>
                 </div>
 
+                <div className="border border-monte-border/60 rounded-xl overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowAssumptions(!showAssumptions)}
+                    className="w-full flex items-center justify-between p-3 text-left hover:bg-monte-bg/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-monte-accent" />
+                      <span className="text-sm font-medium text-white">假设说明</span>
+                      {(assumptions.businessBackground || assumptions.scope || assumptions.decisionPurpose) && (
+                        <span className="badge bg-monte-accent/20 text-monte-accent border border-monte-accent/30 text-[10px]">
+                          已填写
+                        </span>
+                      )}
+                    </div>
+                    {showAssumptions ? (
+                      <ChevronUp className="w-4 h-4 text-monte-muted" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-monte-muted" />
+                    )}
+                  </button>
+                  {showAssumptions && (
+                    <div className="p-4 pt-0 space-y-4 border-t border-monte-border/60 bg-monte-bg/30">
+                      <div className="pt-4">
+                        <label className="label flex items-center gap-1.5">
+                          <Briefcase className="w-3.5 h-3.5 text-monte-muted" />
+                          业务背景
+                        </label>
+                        <textarea
+                          value={assumptions.businessBackground}
+                          onChange={e => setAssumptions({ ...assumptions, businessBackground: e.target.value })}
+                          placeholder="例如：新产品线投资决策，基于当前市场环境下的成本收益估算"
+                          rows={2}
+                          disabled={running}
+                          className="input resize-none text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="label flex items-center gap-1.5">
+                          <Target className="w-3.5 h-3.5 text-monte-muted" />
+                          适用范围
+                        </label>
+                        <textarea
+                          value={assumptions.scope}
+                          onChange={e => setAssumptions({ ...assumptions, scope: e.target.value })}
+                          placeholder="例如：仅适用于华东区域，不包含人力成本波动"
+                          rows={2}
+                          disabled={running}
+                          className="input resize-none text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="label flex items-center gap-1.5">
+                          <Crosshair className="w-3.5 h-3.5 text-monte-muted" />
+                          决策目的
+                        </label>
+                        <textarea
+                          value={assumptions.decisionPurpose}
+                          onChange={e => setAssumptions({ ...assumptions, decisionPurpose: e.target.value })}
+                          placeholder="例如：判断项目是否值得投资，对比方案 A 和方案 B 的风险"
+                          rows={2}
+                          disabled={running}
+                          className="input resize-none text-sm"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 {running && runProgress > 0 && (
                   <div className="h-2 bg-monte-bg rounded-full overflow-hidden">
                     <div
@@ -484,6 +565,50 @@ export default function ProjectDetail() {
                   </div>
 
                   <StatsCards sim={currentSimulation} />
+
+                  {currentSimulation.assumptions && (
+                    <div className="mt-5 pt-5 border-t border-monte-border/60">
+                      <h4 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-monte-accent" />
+                        假设说明
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {currentSimulation.assumptions.businessBackground && (
+                          <div className="p-3 rounded-lg bg-monte-bg/50 border border-monte-border/50">
+                            <div className="text-xs text-monte-muted mb-1 flex items-center gap-1">
+                              <Briefcase className="w-3 h-3" />
+                              业务背景
+                            </div>
+                            <div className="text-sm text-white whitespace-pre-wrap">
+                              {currentSimulation.assumptions.businessBackground}
+                            </div>
+                          </div>
+                        )}
+                        {currentSimulation.assumptions.scope && (
+                          <div className="p-3 rounded-lg bg-monte-bg/50 border border-monte-border/50">
+                            <div className="text-xs text-monte-muted mb-1 flex items-center gap-1">
+                              <Target className="w-3 h-3" />
+                              适用范围
+                            </div>
+                            <div className="text-sm text-white whitespace-pre-wrap">
+                              {currentSimulation.assumptions.scope}
+                            </div>
+                          </div>
+                        )}
+                        {currentSimulation.assumptions.decisionPurpose && (
+                          <div className="p-3 rounded-lg bg-monte-bg/50 border border-monte-border/50">
+                            <div className="text-xs text-monte-muted mb-1 flex items-center gap-1">
+                              <Crosshair className="w-3 h-3" />
+                              决策目的
+                            </div>
+                            <div className="text-sm text-white whitespace-pre-wrap">
+                              {currentSimulation.assumptions.decisionPurpose}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <HistogramChart sim={currentSimulation} />

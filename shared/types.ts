@@ -50,6 +50,12 @@ export interface SensitivityItem {
   contribution: number;
 }
 
+export interface SimulationAssumptions {
+  businessBackground: string;
+  scope: string;
+  decisionPurpose: string;
+}
+
 export interface SimulationResult {
   id: string;
   projectId: string;
@@ -69,6 +75,7 @@ export interface SimulationResult {
   sensitivity: SensitivityItem[];
   samples?: number[];
   variableSamples?: Record<string, number[]>;
+  assumptions?: SimulationAssumptions;
 }
 
 export interface CompareRecord {
@@ -113,6 +120,7 @@ export interface RunSimulationDto {
   iterations: number;
   threshold: number;
   runName?: string;
+  assumptions?: SimulationAssumptions;
 }
 
 export interface CreateCompareDto {

@@ -48,6 +48,7 @@ router.post('/project/:projectId', (req: Request, res: Response) => {
       iterations,
       threshold,
       runName: dto.runName,
+      assumptions: dto.assumptions,
     });
 
     projectsStore.update(projectId, { updatedAt: new Date().toISOString() });

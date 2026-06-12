@@ -1,4 +1,4 @@
-import type { Variable, SimulationResult, Percentiles, Histogram, HistogramBin, SensitivityItem } from './types';
+import type { Variable, SimulationResult, Percentiles, Histogram, HistogramBin, SensitivityItem, SimulationAssumptions } from './types';
 import { v4 as uuidv4 } from 'uuid';
 
 export function sampleTriangular(min: number, mostLikely: number, max: number): number {
@@ -155,6 +155,7 @@ export interface SimulateOptions {
   iterations: number;
   threshold: number;
   runName?: string;
+  assumptions?: SimulationAssumptions;
 }
 
 export function runMonteCarloSimulation(
@@ -162,7 +163,7 @@ export function runMonteCarloSimulation(
   variables: Variable[],
   options: SimulateOptions
 ): SimulationResult {
-  const { iterations, threshold, runName } = options;
+  const { iterations, threshold, runName, assumptions } = options;
 
   const variableSamples: Record<string, number[]> = {};
   variables.forEach(v => {
@@ -210,6 +211,7 @@ export function runMonteCarloSimulation(
     sensitivity,
     samples: results,
     variableSamples,
+    assumptions,
   };
 }
 
